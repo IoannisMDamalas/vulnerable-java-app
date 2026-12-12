@@ -31,7 +31,7 @@ public class VulnerableController {
     // In-memory user store (simulating database)
     private static final List<Map<String, Object>> users = new ArrayList<>();
 
-    private static final SecureRandom random = new SecureRandom();
+    private static final SecureRandom secRandom = new SecureRandom();
 
     static {
         Map<String, Object> admin = new HashMap<>();
@@ -334,13 +334,13 @@ public class VulnerableController {
     public Map<String, Object> getToken() {
         // Vulnerable: Random is not cryptographically secure
 //        Random random = new Random();
-        String token = "";
+        StringBuilder token = new StringBuilder();
         for (int i = 0; i < 16; i++) {
-            token += (char) ('a' + this.random.nextInt(26));
+            token.append((char) ('a' + this.secRandom.nextInt(26)));
         }
 
         Map<String, Object> response = new HashMap<>();
-        response.put("token", token);
+        response.put("token", token.toString());
         return response;
     }
 
