@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.logging.Logger;
 import java.sql.*;
 import java.util.*;
 
@@ -89,7 +90,9 @@ public class VulnerableController {
 
         // Vulnerable: Direct string concatenation simulating SQL injection
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        System.out.println("Query: " + query);  // This would be vulnerable in real SQL
+//        System.out.println("Query: " + query);  // This would be vulnerable in real SQL
+        Logger logger = Logger.getLogger(VulnerableController.class.getName());
+        logger.info("Query created.");
 
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
