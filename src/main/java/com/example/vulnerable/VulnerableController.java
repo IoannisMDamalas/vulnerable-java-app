@@ -1,7 +1,12 @@
 package com.example.vulnerable;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
 
@@ -32,6 +37,8 @@ public class VulnerableController {
     private static final List<Map<String, Object>> users = new ArrayList<>();
 
     private static final SecureRandom secRandom = new SecureRandom();
+
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     static {
         Map<String, Object> admin = new HashMap<>();
@@ -365,26 +372,26 @@ public class VulnerableController {
         return response;
     }
 
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
     // VULNERABILITY: Weak Cryptography (CWE-327)
     @PostMapping("/hash")
     public Map<String, Object> hashPassword(@RequestBody Map<String, String> request) {
-        Map<String, Object> response = new HashMap<>();
         try {
             String password = request.get("password");
-            // Vulnerable: Using weak hash algorithm (MD5)
-            MessageDigest md = MessageDigest.getInstance("MD5");
-            byte[] hash = md.digest(password.getBytes());
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                hexString.append(String.format("%02x", b));
+
+            if (password == null || password.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password required!");
             }
 
-            response.put("hash", hexString.toString());
-            response.put("algorithm", "MD5");
-        } catch (Exception e) {
-            response.put("error", e.getMessage());
+            String encodedPsw = passwordEncoder.encode(password);
+        } catch (ResponseStatusException e) {
+            return Map.of("status", e.getMessage());
         }
-        return response;
+        return Map.of("status", "password hashed");
     }
 
     @GetMapping("/health")
