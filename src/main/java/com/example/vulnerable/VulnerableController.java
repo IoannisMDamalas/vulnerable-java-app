@@ -3,10 +3,12 @@ package com.example.vulnerable;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.HtmlUtils;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
 
@@ -177,10 +179,11 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Cross-Site Scripting (XSS) (CWE-79)
-    @GetMapping("/search")
+    @GetMapping(value = "/search", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
     public String search(@RequestParam String query) {
         // Vulnerable: Reflects user input without sanitization
-        return "<h1>Search Results for: " + query + "</h1>";
+        return "<h1>Search Results for: " + HtmlUtils.htmlEscape(query) + "</h1>";
     }
 
     // VULNERABILITY: Server-Side Request Forgery (SSRF) (CWE-918)
