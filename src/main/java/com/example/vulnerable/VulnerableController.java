@@ -225,22 +225,15 @@ public class VulnerableController {
         return response;
     }
 
+    public record DeserializeRequest(String value) {}
+
     // VULNERABILITY: Insecure Deserialization (CWE-502)
     @PostMapping("/deserialize")
-    public Map<String, Object> deserialize(@RequestBody byte[] data) {
-        Map<String, Object> response = new HashMap<>();
-        try {
-            // Vulnerable: Deserializing untrusted data
-            ByteArrayInputStream bis = new ByteArrayInputStream(data);
-            ObjectInputStream ois = new ObjectInputStream(bis);
-            Object obj = ois.readObject();
-            ois.close();
-
-            response.put("result", obj.toString());
-        } catch (Exception e) {
-            response.put("error", e.getMessage());
+    public Map<String, Object> deserialize(@RequestBody DeserializeRequest request) {
+        if (request.value() == null || request.value().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Value required!");
         }
-        return response;
+        return Map.of("result", request.value());
     }
 
     // VULNERABILITY: Missing Authentication (CWE-862)
